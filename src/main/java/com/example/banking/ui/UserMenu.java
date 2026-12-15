@@ -55,6 +55,7 @@ public class UserMenu {
             System.out.println("5. Transactions History");
             System.out.println("6. Log out");
 
+            System.out.println("Pick an option: ");
             switch (consoleInput.readIntOption()) {
                 case 1 -> showAccountDetails(currentUser.account());
                 case 2 -> handleDeposit();
@@ -67,7 +68,7 @@ public class UserMenu {
         }
     }
 
-        private void handleDeposit() {
+    private void handleDeposit() {
         System.out.println("Enter the amount to deposit:");
         BigDecimal userInput = consoleInput.readBigDecimalOption();
         User currentUser = userSession.getUserSession();
@@ -117,6 +118,7 @@ public class UserMenu {
             System.out.println("Interest rate: " + interestBearing.interestRate());
             System.out.println("Estimated interest: " + interestBearing.calculateInterest());
         }
+        consoleInput.waitForEnter();
     }
 
     private void handleTransfer() {

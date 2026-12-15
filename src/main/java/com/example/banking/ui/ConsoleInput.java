@@ -31,4 +31,9 @@ public class ConsoleInput {
             }
         }
     }
+
+    public void waitForEnter() {
+        System.out.println("Press Enter to return to the menu.");
+        ConsoleInput.appScanner.nextLine();
+    }
 }

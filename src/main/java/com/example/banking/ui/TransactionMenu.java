@@ -29,6 +29,7 @@ public class TransactionMenu {
             System.out.println("4. View the most recent N transactions");
             System.out.println("5. Return to user menu");
 
+            System.out.println("Pick an option: ");
             switch (consoleInput.readIntOption()) {
                 case 1 -> listAllUserTransactions();
                 case 2 -> filterTransactionByType();
@@ -46,6 +47,7 @@ public class TransactionMenu {
         for (Transaction userTransaction : usersTransactions) {
             System.out.println(userTransaction);
         }
+        consoleInput.waitForEnter();
     }
 
     private void filterTransactionByType() {
@@ -82,7 +84,7 @@ public class TransactionMenu {
                 System.out.println("Invalid selection. Choose a transaction type from 1 to 3.");
             }
         }
-
+        consoleInput.waitForEnter();
     }
 
     private void sortTransactionByAmount() {
@@ -109,7 +111,7 @@ public class TransactionMenu {
             }
             default -> System.out.println("Invalid selection. Choose 1 or 2.");
         }
-
+        consoleInput.waitForEnter();
     }
 
     private void showLastTransactions() {
@@ -120,5 +122,7 @@ public class TransactionMenu {
         for (Transaction userTransaction : lastTransactionsList) {
             System.out.println(userTransaction);
         }
+
+        consoleInput.waitForEnter();
     }
 }
