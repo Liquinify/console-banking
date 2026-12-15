@@ -1,0 +1,71 @@
+package com.example.banking.repository;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.example.banking.model.Transactions.Transaction;
+
+public class TransactionRepository {
+    private final Map<String, List<Transaction>> transactionList = new LinkedHashMap<>();
+
+    public synchronized void addNewTransaction(String username, Transaction transaction) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username is required.");
+        }
+        if (transaction == null) {
+            throw new IllegalArgumentException("Transaction is required.");
+        }
+
+        transactionList.computeIfAbsent(username, key -> new ArrayList<>()).add(transaction);
+    }
+
+    public synchronized List<Transaction> readTransactionsByUsername(String username) {
+        List<Transaction> transactions = transactionList.get(username);
+        return transactions == null
+                ? Collections.emptyList()
+                : List.copyOf(transactions);
+    }
+
+    public List<Transaction> readTransactionsByType(String username, String type) {
+        if (type == null || type.isBlank()) {
+            throw new IllegalArgumentException("Transaction type is required.");
+        }
+
+        return readTransactionsByUsername(username).stream()
+                .filter(transaction -> transaction.type().toString().equalsIgnoreCase(type))
+                .toList();
+    }
+
+    public List<Transaction> readTransactionsSortedByAmount(String username, boolean largestFirst) {
+        Comparator<Transaction> comparator = Comparator.comparing(Transaction::amount);
+        if (largestFirst) {
+            comparator = comparator.reversed();
+        }
+
+        return readTransactionsByUsername(username).stream()
+                .sorted(comparator)
+                .toList();
+    }
+
+    public synchronized List<Transaction> readLastTransactions(String username, int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("Count cannot be negative.");
+        }
+
+        List<Transaction> transactions = readTransactionsByUsername(username);
+        if (count == 0 || transactions.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        int startIndex = Math.max(0, transactions.size() - count);
+        return List.copyOf(transactions.subList(startIndex, transactions.size()));
+    }
+
+    public synchronized boolean containsTransactions(String username) {
+        return transactionList.containsKey(username);
+    }
+}

@@ -29,14 +29,7 @@ Save and load all data to JSON or CSV files with java.nio.file (Files, Path), us
 Optionally add Java serialization as a comparison, and an append-only audit log.
 Covers: I/O and NIO, try-with-resources, IOException handling, Scanner, parsing and formatting.
 
-6. Generic utilities
-
-Write your own Repository<T, ID> interface with InMemoryRepository<T, ID> and FileRepository<T, ID> implementations.
-Write a small generic Result<T> or Pair<A, B> type, and a bounded generic method such as findMax(List<T extends Comparable<T>>).
-Add a simple custom linked list or stack for an “undo last transaction” feature.
-Covers: generics (bounded types, wildcards), inner/nested classes, Iterable/Iterator, hashCode contracts, packages and layering.
-
-7. Concurrency
+6. Concurrency
 
 Simulate multiple customers transacting at once using an ExecutorService.
 Make balance updates thread-safe (synchronized or ReentrantLock), and show what goes wrong without it (a race condition test).
