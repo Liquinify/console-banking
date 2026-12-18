@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Map;
 
 import com.example.banking.model.Users.User;
+import com.example.banking.service.StorageService;
 
 public class UserRepository {
-    private final Map<String, User> userList = new LinkedHashMap<>();
+    private final StorageService storageService = new StorageService();
+    private final Map<String, User> userList = new LinkedHashMap<>(storageService.getAllUsersData());
 
     public boolean containsUser(String username) {
         return userList.containsKey(username);

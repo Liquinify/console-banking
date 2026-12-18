@@ -1,5 +1,6 @@
 package com.example.banking.ui;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -13,20 +14,23 @@ import com.example.banking.model.Transactions.TransactionTypes;
 import com.example.banking.model.Users.User;
 import com.example.banking.repository.TransactionRepository;
 import com.example.banking.repository.UserRepository;
-import com.example.banking.service.Transactions;
+import com.example.banking.service.StorageService;
+import com.example.banking.service.TransactionsService;
 import com.example.banking.session.UserSession;
 
 public class UserMenu {
     private final UserSession userSession;
-    private final Transactions transactions;
+    private final TransactionsService transactions;
     private final UserRepository userRepository;
     private final TransactionRepository transactionRepository;
-    private final ConsoleInput consoleInput = new ConsoleInput();
     private final TransactionMenu transactionMenu;
+
+    private final ConsoleInput consoleInput = new ConsoleInput();
+    private final StorageService storageService = new StorageService();
 
     public UserMenu(
             UserSession userSession,
-            Transactions transactions,
+            TransactionsService transactions,
             UserRepository userRepository,
             TransactionRepository transactionRepository) {
         this.userSession = userSession;
@@ -74,18 +78,18 @@ public class UserMenu {
         User currentUser = userSession.getUserSession();
         try {
             transactions.depositBalance(userInput);
-            transactionRepository.addNewTransaction(
-                currentUser.username(),   
-                new Transaction(
-                    currentUser.username(),
-                    TransactionTypes.DEPOSIT,
-                    userInput,
-                    LocalDate.now(),
-                    currentUser.account().balance()
-                )
+            Transaction newTransaction = new Transaction(
+                currentUser.username(),
+                TransactionTypes.DEPOSIT,
+                userInput,
+                LocalDate.now(),
+                currentUser.account().balance()
             );
+            transactionRepository.addNewTransaction(currentUser.username(), newTransaction);
+            storageService.addNewTransactionData(newTransaction);
+            storageService.updateUserData(currentUser);
             System.out.println("Successfully deposited");
-        } catch (InvalidAmountException e) {
+        } catch (InvalidAmountException | IOException e) {
             System.out.println(e.getMessage());
         }
     }
@@ -96,17 +100,18 @@ public class UserMenu {
         BigDecimal userInput = consoleInput.readBigDecimalOption();
         try {
             transactions.withdrawBalance(userInput);
-            transactionRepository.addNewTransaction(
-                currentUser.username(),   
-                new Transaction(
-                    currentUser.username(),
-                    TransactionTypes.WITHDRAW,
-                    userInput,
-                    LocalDate.now(),
-                    currentUser.account().balance()
-                )
+            Transaction newTransaction = new Transaction(
+                currentUser.username(),
+                TransactionTypes.WITHDRAW,
+                userInput,
+                LocalDate.now(),
+                currentUser.account().balance()
             );
-        } catch (InvalidAmountException | InsufficientFundsException e) {
+            transactionRepository.addNewTransaction(currentUser.username(), newTransaction);
+            storageService.addNewTransactionData(newTransaction);
+            storageService.updateUserData(currentUser);
+            System.out.println("Successfully withdrew");
+        } catch (InvalidAmountException | InsufficientFundsException | IOException e) {
             System.out.println(e.getMessage());
         }
     }
@@ -147,18 +152,18 @@ public class UserMenu {
         String selectedUsername = usernames.get(selectedPosition - 1);
 
         try {
-            transactions.transferBalance(consoleInput.readBigDecimalOption(), selectedUsername);
-            transactionRepository.addNewTransaction(
-                currentUser.username(),   
-                new Transaction(
-                    currentUser.username(),
-                    TransactionTypes.TRANSFER,
-                    userInput,
-                    LocalDate.now(),
-                    currentUser.account().balance()
-                )
+            transactions.transferBalance(userInput, selectedUsername);
+            Transaction newTransaction = new Transaction(
+                currentUser.username(),
+                TransactionTypes.TRANSFER,
+                userInput,
+                LocalDate.now(),
+                currentUser.account().balance()
             );
-        } catch (InvalidAmountException | IllegalArgumentException | InsufficientFundsException e) {
+            transactionRepository.addNewTransaction(currentUser.username(), newTransaction);
+            storageService.addNewTransactionData(newTransaction);
+            storageService.updateUserData(currentUser);
+        } catch (InvalidAmountException | IllegalArgumentException | InsufficientFundsException | IOException e) {
             System.out.println(e.getMessage());
         }
     }

@@ -8,7 +8,7 @@ import com.example.banking.model.Accounts.CheckingAccount;
 import com.example.banking.model.Accounts.SavingsAccount;
 import com.example.banking.repository.TransactionRepository;
 import com.example.banking.repository.UserRepository;
-import com.example.banking.service.Transactions;
+import com.example.banking.service.TransactionsService;
 import com.example.banking.session.UserSession;
 
 public class StarterMenu {
@@ -21,7 +21,7 @@ public class StarterMenu {
     public StarterMenu(
             Auth auth,
             UserSession userSession,
-            Transactions transactions,
+            TransactionsService transactions,
             UserRepository userRepository,
             TransactionRepository transactionRepository) {
         this.auth = auth;

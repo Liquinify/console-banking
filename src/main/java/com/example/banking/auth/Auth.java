@@ -7,11 +7,13 @@ import com.example.banking.model.Accounts.Account;
 import com.example.banking.model.Users.User;
 import com.example.banking.model.Users.UserRoles;
 import com.example.banking.repository.UserRepository;
+import com.example.banking.service.StorageService;
 import com.example.banking.session.UserSession;
 
 public class Auth {
     private final UserRepository users;
     private final UserSession userSession;
+    private final StorageService storageService = new StorageService();
 
     public Auth(UserRepository users, UserSession userSession) {
         this.users = users;
@@ -26,6 +28,7 @@ public class Auth {
         String password = hashPassword(userPassword);
         User newUser = new User(userName, password, account, UserRoles.CUSTOMER);
         users.addNewUser(userName, newUser);
+        storageService.addNewUserData(newUser);
         userSession.getNewSession(newUser);
         return true;
     }

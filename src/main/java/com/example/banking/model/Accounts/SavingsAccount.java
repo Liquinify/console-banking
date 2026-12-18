@@ -23,6 +23,11 @@ public class SavingsAccount extends Account implements InterestBearing {
     }
 
     @Override
+    public String accountType() {
+        return "Savings";
+    }
+
+    @Override
     public void withdraw(BigDecimal amount) {
         BigDecimal withdrawalAmount = requireMoneyAmount(amount, "Withdrawal amount");
         if (!isPositive(withdrawalAmount)) {

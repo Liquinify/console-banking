@@ -8,9 +8,11 @@ import java.util.List;
 import java.util.Map;
 
 import com.example.banking.model.Transactions.Transaction;
+import com.example.banking.service.StorageService;
 
 public class TransactionRepository {
-    private final Map<String, List<Transaction>> transactionList = new LinkedHashMap<>();
+    private final StorageService storageService = new StorageService();
+    private final Map<String, List<Transaction>> transactionList = new LinkedHashMap<>(storageService.getAllTransactionsData());
 
     public synchronized void addNewTransaction(String username, Transaction transaction) {
         if (username == null || username.isBlank()) {

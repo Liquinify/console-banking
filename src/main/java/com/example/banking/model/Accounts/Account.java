@@ -20,6 +20,8 @@ public abstract class Account implements Withdrawable {
         return balance;
     }
 
+    public abstract  String accountType();
+
     public void deposit(BigDecimal amount) {
         BigDecimal depositAmount = requireMoneyAmount(amount, "Deposit amount");
         if (depositAmount.compareTo(BigDecimal.ZERO) <= 0) {

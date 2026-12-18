@@ -1,0 +1,4 @@
+username;type;amount;timestamp;newBalance
+
+admin;DEPOSIT;500.00;2026-12-18;1500.00
+admin;WITHDRAW;200.00;2026-12-18;1300.00

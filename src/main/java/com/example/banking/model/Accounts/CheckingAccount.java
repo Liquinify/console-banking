@@ -21,6 +21,11 @@ public class CheckingAccount extends Account {
     }
 
     @Override
+    public String accountType() {
+        return "Checking";
+    }
+
+    @Override
     public void withdraw(BigDecimal amount) {
         BigDecimal withdrawalAmount = requireMoneyAmount(amount, "Withdrawal amount");
         if (!isPositive(withdrawalAmount)) {

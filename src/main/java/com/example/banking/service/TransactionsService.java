@@ -7,23 +7,21 @@ import com.example.banking.model.Users.User;
 import com.example.banking.repository.UserRepository;
 import com.example.banking.session.UserSession;
 
-public class Transactions {
+public class TransactionsService {
     private final UserSession userSession;
     private final UserRepository users;
 
-    public Transactions(UserRepository users, UserSession userSession) {
+    public TransactionsService(UserRepository users, UserSession userSession) {
         this.users = users;
         this.userSession = userSession;
     }
 
-    public void depositBalance(BigDecimal depositedBalance) {
-        User currentUser = userSession.getUserSession();
-        currentUser.account().deposit(depositedBalance);
+    public void depositBalance(BigDecimal amount) {
+        userSession.getUserSession().account().deposit(amount);
     }
 
-    public void withdrawBalance(BigDecimal withdrawnBalance) {
-        User currentUser = userSession.getUserSession();
-        currentUser.account().withdraw(withdrawnBalance);
+    public void withdrawBalance(BigDecimal amount) {
+        userSession.getUserSession().account().withdraw(amount);
     }
 
     public void transferBalance(BigDecimal transferAmount, String receivedUsername) {
