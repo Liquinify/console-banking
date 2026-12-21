@@ -11,6 +11,10 @@ public class UserRepository {
     private final StorageService storageService = new StorageService();
     private final Map<String, User> userList = new ConcurrentHashMap<>(storageService.getAllUsersData());
 
+    public Map<String, User> getAllUsers() {
+        return Map.copyOf(userList);
+    }
+
     public boolean containsUser(String username) {
         return userList.containsKey(username);
     }

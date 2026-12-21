@@ -9,6 +9,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
 import com.example.banking.model.Transactions.Transaction;
+import com.example.banking.model.Transactions.TransactionsSortDirection;
 import com.example.banking.service.StorageService;
 
 public class TransactionRepository {
@@ -58,9 +59,10 @@ public class TransactionRepository {
                 .toList();
     }
 
-    public List<Transaction> readTransactionsSortedByAmount(String username, boolean largestFirst) {
+    public List<Transaction> readTransactionsSortedByAmount(String username, TransactionsSortDirection order) {
         Comparator<Transaction> comparator = Comparator.comparing(Transaction::amount);
-        if (largestFirst) {
+
+        if (order == TransactionsSortDirection.DESC) {
             comparator = comparator.reversed();
         }
 

@@ -110,7 +110,7 @@ public class UserMenu {
         System.out.println("Enter the amount to withdraw:");
         User currentUser = userSession.getUserSession();
         BigDecimal userInput = consoleInput.readBigDecimalOption();
-        try(ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             executor.submit(
                 () -> transactions.withdrawBalance(userInput)
             ).get();
@@ -125,7 +125,7 @@ public class UserMenu {
             transactionRepository.addNewTransaction(currentUser.username(), newTransaction);
             storageService.addNewTransactionData(newTransaction);
             storageService.updateUserData(currentUser);
-            System.out.println("Successfully withdrew");
+            System.out.println("Successful withdraw");
         } catch (InvalidAmountException | InsufficientFundsException | IOException e) {
             System.err.println(e.getMessage());
         } catch (InterruptedException e) {

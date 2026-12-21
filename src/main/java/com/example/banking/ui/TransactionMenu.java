@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.example.banking.model.Transactions.Transaction;
 import com.example.banking.model.Transactions.TransactionTypes;
+import com.example.banking.model.Transactions.TransactionsSortDirection;
 import com.example.banking.repository.TransactionRepository;
 import com.example.banking.session.UserSession;
 
@@ -67,14 +68,14 @@ public class TransactionMenu {
                 }
             }
             case 2 -> {
-                List<Transaction> filteredTransactions = transactionRepository.readTransactionsByType(userSession.getUserSession().username(), TransactionTypes.TRANSFER.toString());
+                List<Transaction> filteredTransactions = transactionRepository.readTransactionsByType(userSession.getUserSession().username(), TransactionTypes.WITHDRAW.toString());
 
                 for (Transaction transaction : filteredTransactions) {
                     System.out.println(transaction);
                 }
             }
             case 3 -> {
-                List<Transaction> filteredTransactions = transactionRepository.readTransactionsByType(userSession.getUserSession().username(), TransactionTypes.WITHDRAW.toString());
+                List<Transaction> filteredTransactions = transactionRepository.readTransactionsByType(userSession.getUserSession().username(), TransactionTypes.TRANSFER.toString());
 
                 for (Transaction transaction : filteredTransactions) {
                     System.out.println(transaction);
@@ -89,21 +90,21 @@ public class TransactionMenu {
 
     private void sortTransactionByAmount() {
         System.out.println("Sort transactions by amount:");
-        System.out.println("1. Lowest amount first");
-        System.out.println("2. Highest amount first");
+        System.out.println("1. Ascending order");
+        System.out.println("2. Descending order");
         System.out.println("Choose a sort order (1-2):");
         int userOption = consoleInput.readIntOption();
 
         switch (userOption) {
             case 1 -> {
-                List<Transaction> usersTransactions = transactionRepository.readTransactionsSortedByAmount(userSession.getUserSession().username(), false);
+                List<Transaction> usersTransactions = transactionRepository.readTransactionsSortedByAmount(userSession.getUserSession().username(), TransactionsSortDirection.ASC);
 
                 for (Transaction userTransaction : usersTransactions) {
                     System.out.println(userTransaction);
                 }
             }
             case 2 -> {
-                List<Transaction> usersTransactions = transactionRepository.readTransactionsSortedByAmount(userSession.getUserSession().username(), true);
+                List<Transaction> usersTransactions = transactionRepository.readTransactionsSortedByAmount(userSession.getUserSession().username(), TransactionsSortDirection.DESC);
 
                 for (Transaction userTransaction : usersTransactions) {
                     System.out.println(userTransaction);

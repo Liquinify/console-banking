@@ -10,24 +10,19 @@ import com.example.banking.model.Users.User;
 import com.example.banking.repository.UserRepository;
 
 public class InterestService implements AutoCloseable {
-    private final StorageService storageService = new StorageService();
+    private final StorageService storageService;
     private final UserRepository userRepository;
+    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
-    private final ScheduledExecutorService scheduler =
-            Executors.newSingleThreadScheduledExecutor();
-
-    public InterestService(UserRepository userRepository) {
+    public InterestService(UserRepository userRepository, StorageService storageService) {
         this.userRepository = userRepository;
+        this.storageService = storageService;
     }
 
     public void start() {
         scheduler.scheduleAtFixedRate(() -> {
-            try {
-                applyInterestToSavingsAccounts();
-            } catch (IOException e) {
-                System.err.println("Could not save monthly interest: " + e.getMessage());
-            }
-        }, 5, 5, TimeUnit.MINUTES);
+            applyInterestToSavingsAccounts();
+        }, 30, 30, TimeUnit.DAYS);
     }
 
     @Override
@@ -35,14 +30,16 @@ public class InterestService implements AutoCloseable {
         scheduler.close();
     }
 
-    public void applyInterestToSavingsAccounts() throws IOException {
-        for (String username : userRepository.getUsernames()) {
-            User user = userRepository.getUser(username);
-
-            if (user.account() instanceof SavingsAccount savingsAccount) {
-                savingsAccount.applyInterest();
-                storageService.updateUserData(user);
+    public void applyInterestToSavingsAccounts() {
+        try {
+            for (User user : userRepository.getAllUsers().values()) {
+                if (user.account() instanceof SavingsAccount savingsAccount) {
+                    savingsAccount.applyInterest();
+                    storageService.updateUserData(user);
+                }
             }
+        } catch (IOException e) {
+            System.err.println("Could not save monthly interest: " + e.getMessage());
         }
     }
 }

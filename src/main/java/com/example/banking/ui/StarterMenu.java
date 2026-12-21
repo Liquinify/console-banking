@@ -9,6 +9,7 @@ import com.example.banking.model.Accounts.SavingsAccount;
 import com.example.banking.repository.TransactionRepository;
 import com.example.banking.repository.UserRepository;
 import com.example.banking.service.InterestService;
+import com.example.banking.service.StorageService;
 import com.example.banking.service.TransactionsService;
 import com.example.banking.session.UserSession;
 
@@ -16,6 +17,7 @@ public class StarterMenu {
     private final Auth auth;
     private final UserMenu userMenu;
     private final UserRepository userRepository;
+    private final StorageService storageService;
     private boolean isAppRunning = true;
 
     ConsoleInput consoleInput = new ConsoleInput();
@@ -25,9 +27,11 @@ public class StarterMenu {
             UserSession userSession,
             TransactionsService transactions,
             UserRepository userRepository,
-            TransactionRepository transactionRepository) {
+            TransactionRepository transactionRepository,
+            StorageService storageService) {
         this.auth = auth;
         this.userRepository = userRepository;
+        this.storageService = storageService;
         this.userMenu = new UserMenu(userSession, transactions, userRepository, transactionRepository);
     }
 
@@ -84,11 +88,13 @@ public class StarterMenu {
     }
 
     public void run() {
-        try (InterestService interestService = new InterestService(userRepository)) {
+        try (InterestService interestService = new InterestService(userRepository, storageService)) {
             interestService.start();
             while (isAppRunning) {
                 mainMenu();
             }
+        } catch (Exception e) {
+            System.err.println("Interest Service error:" + e.getMessage());
         }
     }
 }
