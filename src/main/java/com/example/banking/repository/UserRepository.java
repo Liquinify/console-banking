@@ -1,15 +1,15 @@
 package com.example.banking.repository;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.example.banking.model.Users.User;
 import com.example.banking.service.StorageService;
 
 public class UserRepository {
     private final StorageService storageService = new StorageService();
-    private final Map<String, User> userList = new LinkedHashMap<>(storageService.getAllUsersData());
+    private final Map<String, User> userList = new ConcurrentHashMap<>(storageService.getAllUsersData());
 
     public boolean containsUser(String username) {
         return userList.containsKey(username);

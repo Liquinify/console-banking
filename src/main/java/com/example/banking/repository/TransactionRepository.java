@@ -1,20 +1,36 @@
 package com.example.banking.repository;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
 
 import com.example.banking.model.Transactions.Transaction;
 import com.example.banking.service.StorageService;
 
 public class TransactionRepository {
     private final StorageService storageService = new StorageService();
-    private final Map<String, List<Transaction>> transactionList = new LinkedHashMap<>(storageService.getAllTransactionsData());
+    private final ConcurrentHashMap<String, CopyOnWriteArrayList<Transaction>> transactionsByUser;
+    private final AtomicLong lastTransactionId;
 
-    public synchronized void addNewTransaction(String username, Transaction transaction) {
+    public TransactionRepository() {
+        LinkedHashMap<String,List<Transaction>> storedTransactions = storageService.getAllTransactionsData();
+        transactionsByUser = new ConcurrentHashMap<>();
+        storedTransactions.forEach((username, transactions) -> {
+            transactionsByUser.put(username, new CopyOnWriteArrayList<>(transactions));
+        });
+        long highestId = storedTransactions.values().stream()
+                .flatMap(List::stream)
+                .mapToLong(Transaction::id)
+                .max()
+                .orElse(0);
+        lastTransactionId = new AtomicLong(highestId);
+    }
+
+    public void addNewTransaction(String username, Transaction transaction) {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("Username is required.");
         }
@@ -22,11 +38,11 @@ public class TransactionRepository {
             throw new IllegalArgumentException("Transaction is required.");
         }
 
-        transactionList.computeIfAbsent(username, key -> new ArrayList<>()).add(transaction);
+        transactionsByUser.computeIfAbsent(username, key -> new CopyOnWriteArrayList<>()).add(transaction);
     }
 
-    public synchronized List<Transaction> readTransactionsByUsername(String username) {
-        List<Transaction> transactions = transactionList.get(username);
+    public List<Transaction> readTransactionsByUsername(String username) {
+        List<Transaction> transactions = transactionsByUser.get(username);
         return transactions == null
                 ? Collections.emptyList()
                 : List.copyOf(transactions);
@@ -53,7 +69,7 @@ public class TransactionRepository {
                 .toList();
     }
 
-    public synchronized List<Transaction> readLastTransactions(String username, int count) {
+    public List<Transaction> readLastTransactions(String username, int count) {
         if (count < 0) {
             throw new IllegalArgumentException("Count cannot be negative.");
         }
@@ -67,7 +83,11 @@ public class TransactionRepository {
         return List.copyOf(transactions.subList(startIndex, transactions.size()));
     }
 
-    public synchronized boolean containsTransactions(String username) {
-        return transactionList.containsKey(username);
+    public boolean containsTransactions(String username) {
+        return transactionsByUser.containsKey(username);
+    }
+
+    public long nextId() {
+        return lastTransactionId.incrementAndGet();
     }
 }

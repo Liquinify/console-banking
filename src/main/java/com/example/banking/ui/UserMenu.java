@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import com.example.banking.exceptions.InsufficientFundsException;
 import com.example.banking.exceptions.InvalidAmountException;
@@ -76,9 +79,12 @@ public class UserMenu {
         System.out.println("Enter the amount to deposit:");
         BigDecimal userInput = consoleInput.readBigDecimalOption();
         User currentUser = userSession.getUserSession();
-        try {
-            transactions.depositBalance(userInput);
+        try(ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            executor.submit(
+                () -> transactions.depositBalance(userInput)
+            ).get();
             Transaction newTransaction = new Transaction(
+                transactionRepository.nextId(),
                 currentUser.username(),
                 TransactionTypes.DEPOSIT,
                 userInput,
@@ -91,16 +97,25 @@ public class UserMenu {
             System.out.println("Successfully deposited");
         } catch (InvalidAmountException | IOException e) {
             System.out.println(e.getMessage());
-        }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Transfer interrupted.");
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            System.err.println(cause.getMessage());
+        } 
     }
 
     private void handleWithdrawal() {
         System.out.println("Enter the amount to withdraw:");
         User currentUser = userSession.getUserSession();
         BigDecimal userInput = consoleInput.readBigDecimalOption();
-        try {
-            transactions.withdrawBalance(userInput);
+        try(ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            executor.submit(
+                () -> transactions.withdrawBalance(userInput)
+            ).get();
             Transaction newTransaction = new Transaction(
+                transactionRepository.nextId(),
                 currentUser.username(),
                 TransactionTypes.WITHDRAW,
                 userInput,
@@ -112,8 +127,14 @@ public class UserMenu {
             storageService.updateUserData(currentUser);
             System.out.println("Successfully withdrew");
         } catch (InvalidAmountException | InsufficientFundsException | IOException e) {
-            System.out.println(e.getMessage());
-        }
+            System.err.println(e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Transfer interrupted.");
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            System.err.println(cause.getMessage());
+        } 
     }
 
     private void showAccountDetails(Account account) {
@@ -151,9 +172,12 @@ public class UserMenu {
         User currentUser = userSession.getUserSession();
         String selectedUsername = usernames.get(selectedPosition - 1);
 
-        try {
-            transactions.transferBalance(userInput, selectedUsername);
+        try(ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            executor.submit(
+                () -> transactions.transferBalance(userInput, selectedUsername)
+            ).get();
             Transaction newTransaction = new Transaction(
+                transactionRepository.nextId(),
                 currentUser.username(),
                 TransactionTypes.TRANSFER,
                 userInput,
@@ -163,8 +187,14 @@ public class UserMenu {
             transactionRepository.addNewTransaction(currentUser.username(), newTransaction);
             storageService.addNewTransactionData(newTransaction);
             storageService.updateUserData(currentUser);
-        } catch (InvalidAmountException | IllegalArgumentException | InsufficientFundsException | IOException e) {
-            System.out.println(e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Transfer interrupted.");
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            System.err.println(cause != null ? cause.getMessage() : e.getMessage());
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
         }
     }
 }

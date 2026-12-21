@@ -9,6 +9,8 @@ import com.example.banking.interfaces.Withdrawable;
 public abstract class Account implements Withdrawable {
     private BigDecimal balance;
 
+    public abstract String accountType();
+
     protected Account(BigDecimal openingBalance) {
         this.balance = requireMoneyAmount(openingBalance, "Opening balance");
         if (this.balance.compareTo(BigDecimal.ZERO) < 0) {
@@ -16,13 +18,11 @@ public abstract class Account implements Withdrawable {
         }
     }
 
-    public BigDecimal balance() {
+    public synchronized BigDecimal balance() {
         return balance;
     }
 
-    public abstract  String accountType();
-
-    public void deposit(BigDecimal amount) {
+    public synchronized void deposit(BigDecimal amount) {
         BigDecimal depositAmount = requireMoneyAmount(amount, "Deposit amount");
         if (depositAmount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException("Deposit must be greater than zero.");
@@ -30,7 +30,7 @@ public abstract class Account implements Withdrawable {
         balance = balance.add(depositAmount);
     }
 
-    protected void subtractFromBalance(BigDecimal amount) {
+    protected synchronized void subtractFromBalance(BigDecimal amount) {
         balance = balance.subtract(amount);
     }
 

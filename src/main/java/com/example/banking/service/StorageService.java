@@ -37,18 +37,19 @@ public class StorageService {
                 overdraftLimit = checkingAccount.overdraftLimit().toString();
             }
 
-            writer.write("\n" + user.username() + ";" + user.password() + ";"
+            writer.write(user.username() + ";" + user.password() + ";"
                     + user.account().accountType() + ";" + user.account().balance() + ";"
                     + interestRate + ";" + overdraftLimit + ";" + user.userRole());
+            writer.newLine();
             System.out.println("Added user succesfully");
         } catch (IOException e) {
             System.err.println("Could not locate the file to add the user.");
         }
     }
     
-    public void addNewTransactionData(Transaction transaction) {
+    public synchronized void addNewTransactionData(Transaction transaction) {
         try (BufferedWriter writer = Files.newBufferedWriter(transactionsFile, StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
-            writer.write(transaction.username() + ";" + transaction.type() + ";" + transaction.amount()
+            writer.write(transaction.id() + ";" + transaction.username() + ";" + transaction.type() + ";" + transaction.amount()
                     + ";" + transaction.timestamp() + ";" + transaction.newBalance());
             writer.newLine();
             System.out.println("Added transaction succesfully");
@@ -92,11 +93,12 @@ public class StorageService {
                 String[] fields = line.split(";", -1);
     
                 Transaction transaction = new Transaction(
-                        fields[0],
-                        TransactionTypes.valueOf(fields[1]),
-                        new BigDecimal(fields[2]),
-                        LocalDate.parse(fields[3]),
-                        new BigDecimal(fields[4]));
+                        Long.parseLong(fields[0]),
+                        fields[1],
+                        TransactionTypes.valueOf(fields[2]),
+                        new BigDecimal(fields[3]),
+                        LocalDate.parse(fields[4]),
+                        new BigDecimal(fields[5]));
                 transactionsByUsername
                         .computeIfAbsent(transaction.username(), username -> new ArrayList<>())
                         .add(transaction);

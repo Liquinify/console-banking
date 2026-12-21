@@ -1,4 +1,6 @@
-username;type;amount;timestamp;newBalance
-
-admin;DEPOSIT;500.00;2026-12-18;1500.00
-admin;WITHDRAW;200.00;2026-12-18;1300.00
+id;username;type;amount;timestamp;newBalance
+1;user;DEPOSIT;102.00;2026-12-20;1102.00
+2;user;WITHDRAW;12.00;2026-12-20;1090.00
+3;user;TRANSFER;30.00;2026-12-20;1060.00
+4;user;DEPOSIT;128.00;2026-12-20;1188.00
+5;admin;DEPOSIT;100.00;2026-12-21;1400.00

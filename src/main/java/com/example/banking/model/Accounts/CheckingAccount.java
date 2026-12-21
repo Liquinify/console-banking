@@ -26,7 +26,7 @@ public class CheckingAccount extends Account {
     }
 
     @Override
-    public void withdraw(BigDecimal amount) {
+    public synchronized void withdraw(BigDecimal amount) {
         BigDecimal withdrawalAmount = requireMoneyAmount(amount, "Withdrawal amount");
         if (!isPositive(withdrawalAmount)) {
             throw new InvalidAmountException("Withdrawal must be greater than zero.");

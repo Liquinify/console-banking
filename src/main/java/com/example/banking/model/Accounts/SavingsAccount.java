@@ -14,6 +14,7 @@ public class SavingsAccount extends Account implements InterestBearing {
         if (interestRate == null || interestRate.compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidAmountException("Interest rate cannot be null or negative.");
         }
+
         this.interestRate = interestRate;
     }
 
@@ -28,7 +29,7 @@ public class SavingsAccount extends Account implements InterestBearing {
     }
 
     @Override
-    public void withdraw(BigDecimal amount) {
+    public synchronized void withdraw(BigDecimal amount) {
         BigDecimal withdrawalAmount = requireMoneyAmount(amount, "Withdrawal amount");
         if (!isPositive(withdrawalAmount)) {
             throw new InvalidAmountException("Withdrawal must be greater than zero.");
@@ -37,5 +38,12 @@ public class SavingsAccount extends Account implements InterestBearing {
             throw new InsufficientFundsException("Insufficient funds.");
         }
         subtractFromBalance(withdrawalAmount);
+    }
+
+    public synchronized void applyInterest() {
+        BigDecimal interest = calculateInterest();
+        if (interest.signum() > 0) {
+            deposit(interest);
+        }
     }
 }
