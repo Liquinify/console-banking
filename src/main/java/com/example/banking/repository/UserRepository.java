@@ -8,8 +8,15 @@ import com.example.banking.model.Users.User;
 import com.example.banking.service.StorageService;
 
 public class UserRepository {
-    private final StorageService storageService = new StorageService();
-    private final Map<String, User> userList = new ConcurrentHashMap<>(storageService.getAllUsersData());
+    private final Map<String, User> userList;
+
+    public UserRepository() {
+        this(new StorageService().getAllUsersData());
+    }
+
+    public UserRepository(Map<String, User> users) {
+        this.userList = new ConcurrentHashMap<>(users);
+    }
 
     public Map<String, User> getAllUsers() {
         return Map.copyOf(userList);

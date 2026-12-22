@@ -2,8 +2,8 @@ package com.example.banking.repository;
 
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
@@ -13,12 +13,14 @@ import com.example.banking.model.Transactions.TransactionsSortDirection;
 import com.example.banking.service.StorageService;
 
 public class TransactionRepository {
-    private final StorageService storageService = new StorageService();
     private final ConcurrentHashMap<String, CopyOnWriteArrayList<Transaction>> transactionsByUser;
     private final AtomicLong lastTransactionId;
 
     public TransactionRepository() {
-        LinkedHashMap<String,List<Transaction>> storedTransactions = storageService.getAllTransactionsData();
+        this(new StorageService().getAllTransactionsData());
+    }
+
+    public TransactionRepository(Map<String, List<Transaction>> storedTransactions) {
         transactionsByUser = new ConcurrentHashMap<>();
         storedTransactions.forEach((username, transactions) -> {
             transactionsByUser.put(username, new CopyOnWriteArrayList<>(transactions));

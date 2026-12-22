@@ -1,0 +1,5 @@
+/Users/arian/Desktop/banking-app/src/test/java/com/example/banking/model/Accounts/AccountConcurrencyTest.java
+/Users/arian/Desktop/banking-app/src/test/java/com/example/banking/model/Accounts/SavingsAccountTest.java
+/Users/arian/Desktop/banking-app/src/test/java/com/example/banking/repository/TransactionRepositoryTest.java
+/Users/arian/Desktop/banking-app/src/test/java/com/example/banking/service/InterestServiceTest.java
+/Users/arian/Desktop/banking-app/src/test/java/com/example/banking/service/TransactionsServiceTest.java
